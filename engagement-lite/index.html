@@ -331,8 +331,8 @@ const cup = x => `<g transform="translate(${x} 0)" fill="none" stroke-linecap="r
 const DRAW = {
   chai: () => `<svg class="chai" viewBox="0 0 112 76" aria-hidden="true"><ellipse cx="56" cy="69" rx="46" ry="4" fill="#d9b3a6" opacity=".4"/>${cup(34)}${cup(78)}</svg>`
 };
-/* ?story=off in the link leaves this whole section out */
-const story = !/^(off|no|0|false)$/i.test(new URLSearchParams(location.search).get('story') || '');
+/* this section only appears with ?mode=full in the link */
+const story = /^full$/i.test((new URLSearchParams(location.search).get('mode') || '').trim());
 if (!story) $('moments').style.display = 'none';
 if (story) CONFIG.journey.forEach(([src, place, title, story, draw]) => {
   const d = document.createElement('div'), a = document.createElement('div'), im = new Image(), k = document.createElement('p'), h = document.createElement('h3'), t = document.createElement('p');
