@@ -2,8 +2,8 @@
 <html lang="en" class="locked">
 <head>
 <meta charset="utf-8">
-<title>Ahsan and Sumbul's engagement</title>
-<meta name="claude:search" content="An animated engagement invitation for Ahsan Barkati and Sumbul Kaynat, in soft ivory, blush and gold. Guests open the ivory doors of a flowered arch, watch the names form from gold dust, see a ring sparkle, watch a rose wreath bloom to reveal the date, follow a paper plane through the couple's journey in watercolour illustrations, see a countdown and release flowers into the sky. Also called an e-invite, online invitation or save the date.">
+<title>Sumbul and Ahsan's engagement</title>
+<meta name="claude:search" content="An animated engagement invitation for Sumbul Kaynat and Ahsan Barkati, in soft ivory, blush and gold. Guests open the ivory doors of a flowered arch, watch the names form from gold dust, see a ring sparkle, watch a rose wreath bloom to reveal the date, follow a paper plane through the couple's journey in watercolour illustrations, see a countdown and release flowers into the sky. Also called an e-invite, online invitation or save the date.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbf6ee">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="Ahsan &amp; Sumbul are getting engaged">
+<meta property="og:title" content="Sumbul &amp; Ahsan are getting engaged">
 <meta property="og:description" content="A garden doorway is waiting for you. Tap to open it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,7 +215,7 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
   <section id="hero">
     <p class="ar later" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
     <p class="by later">Together with their families</p>
-    <h1 tabindex="-1" style="outline:0"><span class="nm">Ahsan Barkati</span> <span class="nm amp">&amp;</span> <span class="nm">Sumbul Kaynat</span></h1>
+    <h1 tabindex="-1" style="outline:0"><span class="nm">Sumbul Kaynat</span> <span class="nm amp">&amp;</span> <span class="nm">Ahsan Barkati</span></h1>
     <p class="later eng">invite you to their engagement</p>
     <svg class="skyline" viewBox="0 0 1200 300" aria-hidden="true"><use href="#city"/></svg>
     <p class="down later">Scroll gently<svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l9 8 9-8"/></svg></p>
@@ -262,7 +262,7 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
     <p class="sub rv">Tap anywhere in this sky. May each bloom carry a prayer for the two of us.</p>
     <div class="row rv" id="rsvp"><button class="btn" id="lamp">Release the flowers</button></div>
     <svg class="skyline" viewBox="0 0 1200 300" aria-hidden="true"><use href="#city"/></svg>
-    <footer><span>Ahsan &amp; Sumbul</span></footer>
+    <footer><span>Sumbul &amp; Ahsan</span></footer>
   </section>
 </main>
 
@@ -310,8 +310,8 @@ const next = new Date(Y, M - 1, D + 1);
 if (CONFIG.mapLink) link($('acts'), 'Open the map', CONFIG.mapLink);
 if (CONFIG.whatsapp) {
   const wa = t => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(t + (guest ? ' From ' + guest : ''));
-  link($('acts'), 'In sha Allah, I will be there', wa("Assalamu alaikum! In sha Allah, I will be at Ahsan and Sumbul's engagement."));
-  link($('acts'), 'Sorry, I cannot make it', wa("Assalamu alaikum! Sadly I cannot make it to Ahsan and Sumbul's engagement, but you are in my duas."));
+  link($('acts'), 'In sha Allah, I will be there', wa("Assalamu alaikum! In sha Allah, I will be at Sumbul and Ahsan's engagement."));
+  link($('acts'), 'Sorry, I cannot make it', wa("Assalamu alaikum! Sadly I cannot make it to Sumbul and Ahsan's engagement, but you are in my duas."));
 }
 const units = ['days', 'hours', 'minutes', 'seconds'];
 $('count').innerHTML = units.map(u => `<div><b id="c-${u}">0</b>${u}</div>`).join('');
@@ -331,9 +331,12 @@ const cup = x => `<g transform="translate(${x} 0)" fill="none" stroke-linecap="r
 const DRAW = {
   chai: () => `<svg class="chai" viewBox="0 0 112 76" aria-hidden="true"><ellipse cx="56" cy="69" rx="46" ry="4" fill="#d9b3a6" opacity=".4"/>${cup(34)}${cup(78)}</svg>`
 };
-CONFIG.journey.forEach(([src, place, title, story, draw]) => {
+/* ?story=off in the link leaves this whole section out */
+const story = !/^(off|no|0|false)$/i.test(new URLSearchParams(location.search).get('story') || '');
+if (!story) $('moments').style.display = 'none';
+if (story) CONFIG.journey.forEach(([src, place, title, story, draw]) => {
   const d = document.createElement('div'), a = document.createElement('div'), im = new Image(), k = document.createElement('p'), h = document.createElement('h3'), t = document.createElement('p');
-  d.className = 'stop rv'; a.className = 'arch'; k.className = 'at'; im.src = src; im.alt = 'Ahsan and Sumbul: ' + place;
+  d.className = 'stop rv'; a.className = 'arch'; k.className = 'at'; im.src = src; im.alt = 'Sumbul and Ahsan: ' + place;
   k.textContent = place; h.textContent = title; t.textContent = story; a.append(im); d.append(a, k, h, t);
   if (DRAW[draw]) d.insertAdjacentHTML('beforeend', DRAW[draw]());
   trip.append(d);
@@ -572,7 +575,7 @@ const bloomWreath = (() => {
 })();
 
 /* ---------- The route draws itself, and a paper plane flies along it ---------- */
-const flyRoute = (() => {
+const flyRoute = !story ? () => {} : (() => {
   const [seen, line] = route.querySelectorAll('path'), plane = $('plane'); let len = 0, main = 0, tab = [], cur = 0, endY = 0;
   const lay = () => {
     const w = trip.clientWidth; if (!w) return; let d = '';
