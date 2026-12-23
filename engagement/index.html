@@ -331,12 +331,13 @@ const cup = x => `<g transform="translate(${x} 0)" fill="none" stroke-linecap="r
 const DRAW = {
   chai: () => `<svg class="chai" viewBox="0 0 112 76" aria-hidden="true"><ellipse cx="56" cy="69" rx="46" ry="4" fill="#d9b3a6" opacity=".4"/>${cup(34)}${cup(78)}</svg>`
 };
-/* this section only appears with ?mode=full in the link */
+/* this section only appears with ?mode=full in the link; it shows the illustrations in art/, or the photos with &image=original */
 const story = /^full$/i.test((new URLSearchParams(location.search).get('mode') || '').trim());
+const original = /^original$/i.test((new URLSearchParams(location.search).get('image') || '').trim());
 if (!story) $('moments').style.display = 'none';
 if (story) CONFIG.journey.forEach(([src, place, title, story, draw]) => {
   const d = document.createElement('div'), a = document.createElement('div'), im = new Image(), k = document.createElement('p'), h = document.createElement('h3'), t = document.createElement('p');
-  d.className = 'stop rv'; a.className = 'arch'; k.className = 'at'; im.src = src; im.alt = 'Sumbul and Ahsan: ' + place;
+  d.className = 'stop rv'; a.className = 'arch'; k.className = 'at'; im.src = original ? src : src.replace('photos/', 'art/'); im.alt = 'Sumbul and Ahsan: ' + place;
   k.textContent = place; h.textContent = title; t.textContent = story; a.append(im); d.append(a, k, h, t);
   if (DRAW[draw]) d.insertAdjacentHTML('beforeend', DRAW[draw]());
   trip.append(d);
