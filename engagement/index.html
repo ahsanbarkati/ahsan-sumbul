@@ -272,7 +272,8 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
 /* ===== Edit these as your plans firm up ===== */
 const CONFIG = {
   day: [2027, 1, 2],                       // year, month, day
-  time: "",                                // e.g. "7:00 pm onwards"
+  time: "1:00 PM",
+  starts: "2027-01-02T13:00:00+05:30",     // the same moment in India, for the countdown
   venue: "The Supreme Hotel & Banquet",                               // e.g. "The Grand Hall"
   address: "Ram Pur, Gewalbigha, Gaya, Bihar 823001",                             // e.g. "12 Example Road, City"
   mapLink: "https://www.google.com/maps/search/?api=1&query=The+Supreme+Hotel+%26+Banquet%2C+Ram+Pur%2C+Gewalbigha%2C+Gaya%2C+Bihar+823001",                             // Google Maps share link
@@ -301,12 +302,12 @@ guest = guest.trim().slice(0, 40);
 if (guest) $('to').textContent = 'For ' + guest + ', an invitation to our engagement';
 
 /* ---------- Details ---------- */
-const [Y, M, D] = CONFIG.day, day0 = new Date(Y, M - 1, D);
+const [Y, M, D] = CONFIG.day, day0 = new Date(CONFIG.starts);
 $('time').textContent = CONFIG.time || 'Time to be announced';
 $('venue').textContent = CONFIG.venue || 'Venue to be announced';
 $('addr').textContent = CONFIG.address || (CONFIG.venue ? '' : 'We will share it here very soon');
 const link = (box, text, href) => { const a = document.createElement('a'); a.className = 'btn'; a.textContent = text; a.href = href; a.target = '_blank'; a.rel = 'noopener'; box.append(a); };
-const next = new Date(Y, M - 1, D + 1);
+const next = new Date(Date.UTC(Y, M - 1, D + 1) - 5.5 * 36e5);
 if (CONFIG.mapLink) link($('acts'), 'Open the map', CONFIG.mapLink);
 if (CONFIG.whatsapp) {
   const wa = t => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(t + (guest ? ' From ' + guest : ''));
