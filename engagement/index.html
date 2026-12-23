@@ -85,8 +85,9 @@ h1 .amp{font-size:.5em;line-height:1.1}
 .wait h1,.wait .later{opacity:0}
 h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
 .eng{font-size:clamp(23px,min(6.1vw,4.4vh),36px);line-height:1.25;color:var(--wine)}
-.down{position:absolute;bottom:12px;left:50%;translate:-50%;color:var(--ink);z-index:2}
-.down svg{display:block;margin:4px auto 0;animation:bob 1.8s ease-in-out infinite}
+#down{position:fixed;bottom:14px;left:50%;translate:-50%;z-index:40;min-height:48px;padding:7px 24px 9px;border:0;border-radius:99px;background:#fffaf2e8;box-shadow:0 2px 14px #8f652d33;color:var(--ink);line-height:1.3;white-space:nowrap;transition:opacity .5s,visibility .5s}
+#down.off,.locked #down{opacity:0;visibility:hidden}
+#down svg{display:block;margin:4px auto 0;animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(7px)}}
 
 #ros{position:absolute;top:50%;left:50%;width:min(150vw,820px);translate:-50% -50%;z-index:-1;-webkit-mask:radial-gradient(circle,#0003 38%,#000 62%);mask:radial-gradient(circle,#0003 38%,#000 62%)}
@@ -96,14 +97,13 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
 #verse .src{margin-top:14px;color:var(--gold)}
 
 .sub{color:var(--soft);margin-top:14px;max-width:34em}
-#date{display:block;align-content:normal;min-height:0;height:240vh;padding:0}
-.stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;align-content:center;gap:clamp(8px,2vh,20px);padding:20px;overflow:hidden}
+#date{display:block;align-content:normal;min-height:0;padding:0}
+.stick{height:100vh;height:100svh;display:grid;place-items:center;align-content:center;gap:clamp(8px,2vh,20px);padding:20px 20px 84px;overflow:hidden}
 .stick .sub{margin:0;min-height:1.7em}
 #rose{position:relative;width:min(96vw,64vh,620px);aspect-ratio:1;margin:0 -20px;padding:0;border:0;background:none;border-radius:50%;-webkit-user-select:none;user-select:none}
 #rose svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #rose span{position:absolute;inset:0;display:grid;place-content:center;opacity:0;font-size:clamp(17px,calc(min(96vw,64vh)*.046),30px);line-height:1.3}
 #rose b{display:block;font-weight:400;font-size:4.6em;line-height:1.02;color:var(--wine)}
-@media(prefers-reduced-motion:reduce){#date{height:auto}}
 #moments{align-content:start}
 #trip{position:relative;width:min(100%,820px);margin-top:44px;padding-bottom:110px}
 #trip>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -218,7 +218,6 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
     <h1 tabindex="-1" style="outline:0"><span class="nm">Sumbul Kaynat</span> <span class="nm amp">&amp;</span> <span class="nm">Ahsan Barkati</span></h1>
     <p class="later eng">invite you to their engagement</p>
     <svg class="skyline" viewBox="0 0 1200 300" aria-hidden="true"><use href="#city"/></svg>
-    <p class="down later">Scroll gently<svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l9 8 9-8"/></svg></p>
   </section>
 
   <section id="ring">
@@ -238,7 +237,7 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
     <div class="stick">
       <h2 class="rv">The day our story blooms</h2>
       <button id="rose" aria-label="Let the roses bloom to reveal the date"><svg id="wreath" viewBox="-200 -200 400 400" aria-hidden="true"></svg><span>Saturday<b>2</b>January 2027</span></button>
-      <p class="sub" id="rub" aria-live="polite">Scroll slowly, or tap the roses</p>
+      <p class="sub" id="rub" aria-live="polite">Tap the roses to see the date</p>
     </div>
   </section>
 
@@ -265,6 +264,7 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
     <footer><span>Sumbul &amp; Ahsan</span></footer>
   </section>
 </main>
+<button id="down" class="off"><span>Scroll gently</span><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l9 8 9-8"/></svg></button>
 
 <button id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#94505c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 
@@ -397,15 +397,15 @@ const strokes = [...$('ros').querySelectorAll('path,circle')];
 
 /* ---------- Canvases ---------- */
 const cs = $('stars'), cf = $('fx'), S = cs.getContext('2d'), F = cf.getContext('2d');
-let W, H, dpr, stars = [], clouds = [], sy = 0;
+let W, H, stars = [], clouds = [], sy = 0;
 const sprite = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; };
 const glow = sprite(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fffdf0'); g.addColorStop(.16, '#f3dba6'); g.addColorStop(.4, '#ecc98455'); g.addColorStop(1, '#ecc98400'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
 const petal = ['#f0cbc3', '#ffffff', '#e2b0a9'].map(col => sprite(40, 40, c => { c.fillStyle = col; c.beginPath(); c.moveTo(20, 3); c.bezierCurveTo(38, 10, 34, 34, 20, 37); c.bezierCurveTo(6, 34, 2, 10, 20, 3); c.fill(); c.strokeStyle = '#ffffff66'; c.beginPath(); c.moveTo(20, 8); c.quadraticCurveTo(23, 20, 20, 32); c.stroke(); }));
 const puff = [0, 1, 2].map(k => sprite(420, 200, c => { const n = [[110, 130, 62], [175, 95, 78], [250, 105, 74], [320, 135, 56], [215, 140, 70]]; n.forEach(([x, y, r], i) => { r *= 1 - ((i + k) % 3) * .12; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fffffff2'); g.addColorStop(.55, '#ffffffb0'); g.addColorStop(1, '#ffffff00'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }); }));
 const bloom = [['#f7dcd5', '#eec5bd', '#dba49d'], ['#fffdf8', '#faeee3', '#e3c391'], ['#e0b0aa', '#cf9694', '#b37477'], ['#f6e6cc', '#ecd3aa', '#cfa96d']].map(col => sprite(120, 120, c => { c.translate(60, 60); [[8, 31, 17, 22], [7, 19, 13, 17], [5, 9, 9, 11]].forEach(([n, d, w, h], k) => { for (let i = 0; i < n; i++) { c.save(); c.rotate(i / n * TAU + k * .4); c.fillStyle = col[k]; c.strokeStyle = '#8f652d22'; c.beginPath(); c.ellipse(0, -d, w, h, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); } }); }));
 const size = () => {
-  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-  for (const [c, x] of [[cs, S], [cf, F]]) { c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  W = innerWidth; H = innerHeight;
+  for (const [c, x, most] of [[cs, S, 1], [cf, F, 1.5]]) { const dpr = Math.min(devicePixelRatio || 1, most); c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
   stars = Array.from({ length: Math.min(70, W * H / 13000 | 0) }, () => ({ x: R(0, W), y: R(0, H), r: R(.4, 1.5), p: R(0, TAU), s: R(.6, 2.2), z: R(.02, .12), b: Math.random() < .07 }));
   clouds = Array.from({ length: W < 700 ? 6 : 9 }, (_, i) => ({ x: R(-.2, 1) * W, y: (i + .5) / (W < 700 ? 6 : 9) * H * .8, w: R(.55, 1.1) * Math.max(260, W * .26), k: i % 3, v: R(3, 9), z: R(.03, .12), a: R(.55, .95) }));
   if (calm) paintSky(0);
@@ -480,16 +480,17 @@ let trail = 0;
 addEventListener('pointermove', e => { if (!calm && performance.now() - trail > 26 && bits.length < 420) { trail = performance.now(); bits.push({ x: e.clientX, y: e.clientY, vx: R(-.6, .6), vy: R(-.4, .6), l: .8, d: .02, r: R(5, 13), k: 0, a: 0, w: 0, g: .02 }); } }, { passive: true });
 
 /* ---------- Scroll scenes ---------- */
+let lastV = -1;
 const onScroll = () => {
   sy = scrollY; const max = Math.max(1, root.scrollHeight - innerHeight), p = sy / max;
   $('dawn').style.opacity = Math.max(0, (p - .35) / .65);
   const b = $('verse').getBoundingClientRect(), v = calm ? 1 : Math.min(1, Math.max(0, (H - b.top) / (H * 1.05)));
-  strokes.forEach((s, i) => s.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, v * 1.5 - i / strokes.length * .5)));
-  if (!calm) { $('r1').style.transform = `rotate(${v * 45 + sy * .01}deg)`; $('r2').style.transform = `rotate(${-v * 45 - sy * .01}deg)`; }
-  endSeen = $('end').getBoundingClientRect().top < H * .6;
+  if (b.top < H && b.bottom > 0 || v !== lastV) strokes.forEach((s, i) => s.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, v * 1.5 - i / strokes.length * .5)));
+  if (!calm && b.top < H * 1.3 && b.bottom > -H * .3) { $('r1').style.transform = `rotate(${v * 45 + sy * .01}deg)`; $('r2').style.transform = `rotate(${-v * 45 - sy * .01}deg)`; }
+  lastV = v; endSeen = $('end').getBoundingClientRect().top < H * .6;
   if (calm && W) paintSky(0);
 };
-addEventListener('scroll', onScroll, { passive: true });
+let due = false; addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(() => { due = false; onScroll(); }); } }, { passive: true });
 let ow = 0; addEventListener('resize', () => { if (innerWidth != ow || Math.abs(innerHeight - H) > 120) { ow = innerWidth; size(); } onScroll(); });
 size(); onScroll(); if (!calm) requestAnimationFrame(loop);
 
@@ -553,11 +554,12 @@ if (!calm && 'IntersectionObserver' in window) {
   new IntersectionObserver((es, o) => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); g.classList.remove('pre'); setTimeout(() => { const b = g.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height * .22, 46, 5, 0); tap(); }, 1900); }, { threshold: .45 }).observe(g);
 }
 
-/* ---------- The wreath blooms with the scroll, or all at once on a tap ---------- */
+/* ---------- The wreath blooms by itself once it is in view ---------- */
 const bloomWreath = (() => {
   const btn = $('rose'), txt = btn.querySelector('span'), rings = [...$('wreath').querySelectorAll(':scope > circle')], bits = [...$('wreath').querySelectorAll('[data-o]')].map(e => [e, +e.dataset.o]);
   const soft = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
-  let cur = 0, tapped = false, done = false, drawn = -1;
+  let cur = 0, tapped = false; if (!calm) $('rub').textContent = 'Watch the roses bloom';
+  let done = false, drawn = -1;
   const draw = p => {
     if (p === drawn) return; drawn = p;
     rings.forEach(c => c.setAttribute('stroke-dashoffset', 1 - soft(p / .75)));
@@ -566,11 +568,11 @@ const bloomWreath = (() => {
   };
   const finish = () => { done = true; $('rub').textContent = 'In sha Allah, we would love to see you there'; btn.setAttribute('aria-label', 'Saturday, 2 January 2027'); const b = btn.getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, 50, 7, .8); run(); };
   btn.onclick = () => { tapped = true; if (calm && !done) { draw(1); finish(); } };
-  draw(0);
+  if (calm) { draw(1); done = true; $('rub').textContent = 'In sha Allah, we would love to see you there'; btn.setAttribute('aria-label', 'Saturday, 2 January 2027'); } else draw(0);
   return f => {
     const b = $('date').getBoundingClientRect(); if (b.top > H || b.bottom < 0) return;
-    const goal = tapped ? 1 : Math.min(1, Math.max(0, (-b.top + H * .2) / Math.max(1, (b.height - H) * .85)));
-    if (goal > cur) cur = Math.min(goal, cur + .0065 * f);
+    if (b.top < H * .4) tapped = true;
+    if (tapped) cur = Math.min(1, cur + .006 * f);
     draw(cur); if (cur >= .995 && !done) finish();
   };
 })();
@@ -611,6 +613,18 @@ const flyRoute = !story ? () => {} : (() => {
     if (Math.abs(goal - cur) > .4) { cur += (goal - cur) * Math.min(1, .07 * f); put(cur); }
   };
 })();
+
+/* ---------- A hint of what comes next, whenever the page rests ---------- */
+{
+  const cue = $('down'), secs = [...document.querySelectorAll('main > section')].filter(e => e.offsetHeight || e.id != 'moments');
+  const says = { verse: 'A verse we love', date: 'Save the date', moments: 'Our journey so far', details: 'When and where', end: 'One last thing' };
+  const next = () => secs.find(e => e.getBoundingClientRect().top > H * .45);
+  let timer = 0;
+  const rest = ms => { clearTimeout(timer); timer = setTimeout(() => { const n = next(); if (!n || root.classList.contains('locked')) return; cue.firstChild.textContent = n.getBoundingClientRect().top > H * 1.25 ? 'The story goes on' : says[n.id] || 'Scroll gently'; cue.classList.remove('off'); }, ms); };
+  addEventListener('scroll', () => { cue.classList.add('off'); rest(900); }, { passive: true });
+  new MutationObserver(() => { if (!root.classList.contains('locked')) rest(calm ? 0 : 3400); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  cue.onclick = () => { const n = next(); if (!n) return; const y = n.getBoundingClientRect().top; scrollBy({ top: y > H * 1.25 ? H * .75 : y, behavior: calm ? 'auto' : 'smooth' }); };
+}
 
 /* ---------- Flowers set free ---------- */
 $('end').addEventListener('click', e => {
