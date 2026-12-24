@@ -76,12 +76,12 @@ main{overflow-x:clip}
    Browsers without scroll-driven animation simply scroll as usual. */
 @supports(animation-timeline:view()) and (animation-range:cover){
   @media(prefers-reduced-motion:no-preference){
-    .scene{padding-bottom:50vh;padding-bottom:50svh;view-timeline:--scene block}
-    .scene>section{animation:linger linear both,settle linear both;animation-timeline:--scene,--scene;animation-range:cover 30% cover 70%,cover 0% cover 100%}
+    .scene{padding-bottom:20vh;padding-bottom:20svh;view-timeline:--scene block}
+    .scene>section{animation:linger linear both,settle linear both;animation-timeline:--scene,--scene;animation-range:cover 34% cover 66%,cover 0% cover 100%}
   }
 }
-@keyframes linger{from{translate:0 0;animation-timing-function:cubic-bezier(.4,0,.6,1)}to{translate:0 50svh}}
-@keyframes settle{0%{opacity:.1;scale:.9}34%,66%{opacity:1;scale:1}100%{opacity:.1;scale:.94}}
+@keyframes linger{from{translate:0 0;animation-timing-function:cubic-bezier(.4,0,.6,1)}to{translate:0 20svh}}
+@keyframes settle{0%{opacity:.3}30%,70%{opacity:1}100%{opacity:.3}}
 section{position:relative;min-height:100vh;min-height:100svh;padding:clamp(80px,12vh,130px) max(20px,5vw);display:grid;place-items:center;align-content:center}
 #hero{padding-top:36px;padding-bottom:calc(max(225px,18vw) + 78px)}
 .ar{font-family:Amiri,serif;direction:rtl}
