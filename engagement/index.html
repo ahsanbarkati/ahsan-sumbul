@@ -72,6 +72,16 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
 
 /* Sections */
 main{overflow-x:clip}
+/* Sections settle like petals on water: ordinary scrolling, but each one slows down near the middle of the screen and then drifts on.
+   Browsers without scroll-driven animation simply scroll as usual. */
+@supports(animation-timeline:view()) and (animation-range:cover){
+  @media(prefers-reduced-motion:no-preference){
+    .scene{padding-bottom:50vh;padding-bottom:50svh;view-timeline:--scene block}
+    .scene>section{animation:linger linear both,settle linear both;animation-timeline:--scene,--scene;animation-range:cover 30% cover 70%,cover 0% cover 100%}
+  }
+}
+@keyframes linger{from{translate:0 0;animation-timing-function:cubic-bezier(.4,0,.6,1)}to{translate:0 50svh}}
+@keyframes settle{0%{opacity:.1;scale:.9}34%,66%{opacity:1;scale:1}100%{opacity:.1;scale:.94}}
 section{position:relative;min-height:100vh;min-height:100svh;padding:clamp(80px,12vh,130px) max(20px,5vw);display:grid;place-items:center;align-content:center}
 #hero{padding-top:36px;padding-bottom:calc(max(225px,18vw) + 78px)}
 .ar{font-family:Amiri,serif;direction:rtl}
@@ -220,19 +230,24 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
     <svg class="skyline" viewBox="0 0 1200 300" aria-hidden="true"><use href="#city"/></svg>
   </section>
 
+  <div class="scene">
   <section id="ring">
     <svg id="gem" viewBox="0 0 400 400" role="img" aria-label="A gold engagement ring with a diamond, resting on roses"></svg>
     <h2 class="rv">We are getting engaged</h2>
     <p class="sub rv">With the blessings of Allah and the love of our families</p>
   </section>
+  </div>
 
+  <div class="scene">
   <section id="verse">
     <svg id="ros" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
     <p class="ar rv" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
     <p class="en rv">Among His signs is that He created a spouse for you from among yourselves, so that you may find peace in them, and He placed love and mercy between you.</p>
     <p class="src rv">from Surah Ar-Rum, 30:21</p>
   </section>
+  </div>
 
+  <div class="scene">
   <section id="date">
     <div class="stick">
       <h2 class="rv">The day our story blooms</h2>
@@ -240,12 +255,14 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
       <p class="sub" id="rub" aria-live="polite">Tap the roses to see the date</p>
     </div>
   </section>
+  </div>
 
   <section id="moments">
     <h2 class="rv">Our journey so far</h2>
     <div id="trip"></div>
   </section>
 
+  <div class="scene">
   <section id="details">
     <h2 class="rv" id="cth">Counting down the sunrises</h2>
     <div id="count" class="rv"></div>
@@ -255,6 +272,7 @@ h1{transition:opacity 1.2s}.later{transition:opacity 1.4s .5s}
     </div>
     <div class="row rv" id="acts"></div>
   </section>
+  </div>
 
   <section id="end">
     <h2 class="rv">Send up a flower with your dua</h2>
@@ -619,14 +637,19 @@ const flyRoute = !story ? () => {} : (() => {
 
 /* ---------- A hint of what comes next, whenever the page rests ---------- */
 {
-  const cue = $('down'), secs = [...document.querySelectorAll('main > section')].filter(e => e.offsetHeight || e.id != 'moments');
+  const cue = $('down'), secs = [...document.querySelectorAll('main section')].filter(e => e.offsetHeight || e.id != 'moments');
   const says = { verse: 'A verse we love', date: 'Save the date', moments: 'Our journey so far', details: 'When and where', end: 'One last thing' };
   const next = () => secs.find(e => e.getBoundingClientRect().top > H * .45);
   let timer = 0;
-  const rest = ms => { clearTimeout(timer); timer = setTimeout(() => { const n = next(); if (!n || root.classList.contains('locked')) return; cue.firstChild.textContent = n.getBoundingClientRect().top > H * 1.25 ? 'The story goes on' : says[n.id] || 'Scroll gently'; cue.classList.remove('off'); }, ms); };
-  addEventListener('scroll', () => { cue.classList.add('off'); rest(900); }, { passive: true });
+  const rest = ms => { clearTimeout(timer); timer = setTimeout(() => { const n = next(); if (!n || root.classList.contains('locked')) return; cue.firstChild.textContent = n.id == 'details' && $('moments').offsetHeight && $('moments').getBoundingClientRect().top < H * .45 && n.getBoundingClientRect().top > H * 1.25 ? 'The story goes on' : says[n.id] || 'Scroll gently'; cue.classList.remove('off'); }, ms); };
+  addEventListener('scroll', () => { cue.classList.add('off'); rest(450); }, { passive: true });
   new MutationObserver(() => { if (!root.classList.contains('locked')) rest(calm ? 0 : 3400); }).observe(root, { attributes: true, attributeFilter: ['class'] });
-  cue.onclick = () => { const n = next(); if (!n) return; const y = n.getBoundingClientRect().top; scrollBy({ top: y > H * 1.25 ? H * .75 : y, behavior: calm ? 'auto' : 'smooth' }); };
+/* where each section sits exactly in place: halfway through its slow stretch; every picture of the story counts too */
+  const places = () => [...document.querySelectorAll('main section:not(#moments), .stop')].filter(e => e.offsetHeight).map(e => {
+    const box = e.closest('.scene') || e, b = box.getBoundingClientRect(), stop = e.classList.contains('stop');
+    return Math.round(b.top + scrollY + (stop ? Math.min(0, (b.height - H) / 2) : (b.height - e.offsetHeight) / 2));
+  });
+  cue.onclick = () => { const y = places().find(y => y > scrollY + H * .2); if (y != null) scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); };
 }
 
 /* ---------- Flowers set free ---------- */
