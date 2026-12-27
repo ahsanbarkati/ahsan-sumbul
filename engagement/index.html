@@ -352,7 +352,7 @@ const DRAW = {
   chai: () => `<svg class="chai" viewBox="0 0 112 76" aria-hidden="true"><ellipse cx="56" cy="69" rx="46" ry="4" fill="#d9b3a6" opacity=".4"/>${cup(34)}${cup(78)}</svg>`
 };
 /* guests who see the story from their name alone; names are kept scrambled, and "A and B" works when both are listed */
-const STORY_GUESTS = ['414c5727', 'aaeccec3'];
+const STORY_GUESTS = ['414c5727', 'aaeccec3', '928ce11'];
 const scramble = t => { let x = 2166136261; for (const c of t) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0; return x.toString(16); };
 const names = guest.toLowerCase().split(/\s+and\s+|[&,+]/).map(n => n.trim().replace(/\s+/g, ' ')).filter(Boolean);
 const invited = names.length > 0 && names.every(n => STORY_GUESTS.includes(scramble(n)));
